@@ -24,3 +24,18 @@ Il contient les fichiers compilés (`target/classes/...class`). Il ne faut pas l
 
 Fichier `.gitignore` :
 target/
+
+## 5. MySQL arrêté ou mauvais mot de passe
+- Mauvais mot de passe :
+  `java.sql.SQLException: Access denied for user 'isep'@'localhost' (using password: YES)`
+- MySQL arrêté :
+  `com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failure`
+  (cause : `Connection refused`)
+
+## 6. Sans la dépendance mysql-connector-j
+Erreur :
+`java.sql.SQLException: No suitable driver found for jdbc:mysql://localhost:3306/isepcash...`
+Le code compile (il utilise seulement `java.sql`), mais à l'exécution `DriverManager` ne trouve aucun pilote capable de gérer une URL `jdbc:mysql:`, car le jar n'est plus dans le classpath.
+
+## 7. Mot de passe sur GitHub
+Un dépôt peut devenir public ou être partagé, et des robots scannent GitHub pour voler les identifiants. Même supprimé, le mot de passe reste dans l'historique Git. Les gens réutilisent aussi leurs mots de passe ailleurs. On garde `db.properties` hors du dépôt (`.gitignore`) et on pousse seulement un modèle `db.properties.example` sans vrai mot de passe.
