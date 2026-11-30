@@ -26,6 +26,7 @@ Fichier `.gitignore` :
 target/
 
 ## 5. MySQL arrêté ou mauvais mot de passe
+
 - Mauvais mot de passe :
   `java.sql.SQLException: Access denied for user 'isep'@'localhost' (using password: YES)`
 - MySQL arrêté :
@@ -33,9 +34,22 @@ target/
   (cause : `Connection refused`)
 
 ## 6. Sans la dépendance mysql-connector-j
+
 Erreur :
 `java.sql.SQLException: No suitable driver found for jdbc:mysql://localhost:3306/isepcash...`
 Le code compile (il utilise seulement `java.sql`), mais à l'exécution `DriverManager` ne trouve aucun pilote capable de gérer une URL `jdbc:mysql:`, car le jar n'est plus dans le classpath.
 
 ## 7. Mot de passe sur GitHub
+
 Un dépôt peut devenir public ou être partagé, et des robots scannent GitHub pour voler les identifiants. Même supprimé, le mot de passe reste dans l'historique Git. Les gens réutilisent aussi leurs mots de passe ailleurs. On garde `db.properties` hors du dépôt (`.gitignore`) et on pousse seulement un modèle `db.properties.example` sans vrai mot de passe.
+
+## 8. DROP TABLE IF EXISTS
+
+On supprime la table avant de la recréer pour pouvoir relancer le programme autant de fois qu'on veut : on repart toujours d'une table propre. Le `IF EXISTS` évite une erreur quand la table n'existe pas encore (premier lancement).
+Sans cette ligne, au deuxième lancement le `CREATE TABLE` échoue, car la table existe déjà :
+`java.sql.SQLSyntaxErrorException: Table 'compte' already exists`
+
+## 9. executeQuery et pas executeUpdate
+
+`SHOW COLUMNS` est une requête qui **renvoie des lignes** (le nom et le type de chaque colonne). `executeQuery` renvoie un `ResultSet` qu'on peut parcourir avec `rs.next()`.
+`executeUpdate` sert aux requêtes qui modifient la base (`CREATE`, `DROP`, `INSERT`...) et renvoie seulement un nombre de lignes touchées. Avec un `SHOW`, il lèverait une erreur et on n'obtiendrait pas les lignes.

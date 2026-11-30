@@ -12,6 +12,13 @@ public class Main {
             System.out.println("Connecte a " + meta.getDatabaseProductName() + " " + 
             meta.getDatabaseProductVersion());
         }
+
+        bd = ConnexionBD.depuisFichier("db.properties");
+        GestionComptes gc = new GestionComptes(bd);
+        gc.creerTable();
+        for (String c : gc.colonnes()) {
+            System.out.println(c);
+        }
     }
    
 }
