@@ -67,3 +67,19 @@ Le programme lance une `SQLSyntaxErrorException` ( An exception occurred while e
 Pourquoi : la requête est construite en collant les valeurs dans le texte, ce qui donne :
 `... VALUES ('123456789', 'Ndeye N'Diaye', 'STD', 0)`
 L'apostrophe de `N'Diaye` ferme trop tôt le texte `'Ndeye N'`, et MySQL ne comprend plus le reste. Ce défaut permet aussi l'injection SQL : une valeur mal intentionnée peut modifier la requête.
+
+## 12. getString sans rs.next()
+
+Le `ResultSet` est un curseur placé **avant** la première ligne, donc sur aucune ligne. Lire une colonne à ce moment-là provoque une exception :
+`java.sql.SQLException: Illegal operation on empty result set` (ou `Before start of result set`, selon la version du pilote).
+Il faut d'abord appeler `rs.next()` pour se placer sur la première ligne.
+
+## 13. if (rs.next()) dans trouver
+
+`numero` est la clé primaire, donc unique : la requête renvoie **au plus une ligne** (0 ou 1). Un seul `rs.next()` suffit pour savoir s'il y a une ligne : `true` si le compte existe, `false` sinon. Un `while` ferait une boucle qui ne tournerait jamais plus d'une fois.
+
+## 14. SUM en SQL plutôt qu'en Java
+
+- **Performance** : MySQL calcule la somme sur place et n'envoie qu'un seul nombre. Avec Java, il faudrait transférer toutes les lignes (des milliers ou millions de comptes) du serveur vers le programme, ce qui est lent et consomme de la mémoire.
+- **Simplicité** : une ligne de SQL remplace une boucle et un accumulateur.
+- **Fiabilité** : la base est optimisée pour ces calculs, et le résultat est cohérent même si les données changent pendant l'opération.

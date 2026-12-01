@@ -2,6 +2,7 @@ package sn.isep.isepcash;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) throws Exception  {
@@ -26,6 +27,28 @@ public class Main {
         System.out.println(gc.ajouter(new Compte("751112222", "Khady Ba", "PRM", 0)));
         System.out.println(gc.ajouter(new Compte("771234567", "Doublon", "STD", 0)));
         
+        for (Compte c : gc.lister()) {
+            System.out.println(c.getNumero() + " " + c.getTitulaire());
+        }
+
+        Compte c = gc.trouver("771234567");
+        System.out.println(c.getTitulaire());          // Awa Diop
+        System.out.println(gc.trouver("000000000"));   // null
+        
+        for (Compte x : gc.listerParType("STD")) {
+            System.out.println(x.getNumero() + " " + x.getSolde());
+        }
+        System.out.println("---");
+
+        for (Compte x : gc.soldeAuMoins(100000)) {
+            System.out.println(x.getNumero() + " " + x.getSolde());
+        }
+
+        for (Map.Entry<String, long[]> e : gc.statistiquesParType().entrySet()) {
+            System.out.println(e.getKey() + " : " + e.getValue()[0] + " comptes, total " + e.getValue()[1]);
+        }
     }
+
+    
    
 }
