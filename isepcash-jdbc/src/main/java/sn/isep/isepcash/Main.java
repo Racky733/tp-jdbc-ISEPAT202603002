@@ -105,7 +105,10 @@ public class Main {
         gc.ajouterColonne("date_creation DATE NOT NULL DEFAULT (CURRENT_DATE)");
         for (Compte d : gc.listerCreesAujourdhui()) {
             System.out.println(d.getNumero() + " " + d.getTitulaire());
-}
+        }
+
+        gc.afficher("SELECT * FROM compte");
+        gc.afficher("SELECT type, COUNT(*) AS nombre FROM compte GROUP BY type");
     }
 
 }

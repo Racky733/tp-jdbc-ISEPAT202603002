@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.sql.ResultSetMetaData;
 
 public class GestionComptes {
     private ConnexionBD bd;
@@ -158,4 +159,25 @@ public List<Compte> listerCreesAujourdhui() throws SQLException {
         "SELECT * FROM compte WHERE date_creation = CURRENT_DATE ORDER BY numero");
 }
 
+public void afficher(String sql) throws SQLException {
+    try (Connection cx = bd.ouvrir();
+         Statement st = cx.createStatement();
+         ResultSet rs = st.executeQuery(sql)) {
+
+        ResultSetMetaData md = rs.getMetaData();
+        int n = md.getColumnCount();
+
+        for (int i = 1; i <= n; i++) {
+            System.out.print(md.getColumnName(i) + " | ");
+        }
+        System.out.println();
+
+        while (rs.next()) {
+            for (int i = 1; i <= n; i++) {
+                System.out.print(rs.getString(i) + " | ");
+            }
+            System.out.println();
+        }
+    }
+}
 }
