@@ -83,3 +83,12 @@ Il faut d'abord appeler `rs.next()` pour se placer sur la première ligne.
 - **Performance** : MySQL calcule la somme sur place et n'envoie qu'un seul nombre. Avec Java, il faudrait transférer toutes les lignes (des milliers ou millions de comptes) du serveur vers le programme, ce qui est lent et consomme de la mémoire.
 - **Simplicité** : une ligne de SQL remplace une boucle et un accumulateur.
 - **Fiabilité** : la base est optimisée pour ces calculs, et le résultat est cohérent même si les données changent pendant l'opération.
+
+## 15. solde = solde + 50000 plutôt que lire, additionner, écrire
+
+Parce que MySQL fait le calcul lui-même, en une seule requête. Si on lit le solde en Java puis qu'on le réécrit, un autre dépôt fait entre-temps serait écrasé et le solde serait faux. En plus, c'est plus simple : une requête au lieu de deux.
+
+## 16. bonusParType sans WHERE
+
+Le `UPDATE` aurait ajouté le bonus de 1 000 à **tous les comptes**, quel que soit leur type (MAR, STD et PRM).
+On le remarque grâce à la valeur renvoyée : au lieu de `2` (les deux comptes PRM), la méthode renverrait `5`, le nombre total de lignes de la table. Les soldes affichés dans la liste seraient aussi faux (15000 deviendrait 16000, etc.).
