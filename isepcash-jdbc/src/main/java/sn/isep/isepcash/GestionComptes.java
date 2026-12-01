@@ -153,4 +153,9 @@ public void supprimerColonne(String nom) throws SQLException {
     executer("ALTER TABLE compte DROP COLUMN " + nom);
 }
 
+public List<Compte> listerCreesAujourdhui() throws SQLException {
+    return selectionner(
+        "SELECT * FROM compte WHERE date_creation = CURRENT_DATE ORDER BY numero");
+}
+
 }

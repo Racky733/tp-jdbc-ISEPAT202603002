@@ -101,6 +101,11 @@ public class Main {
             System.out.println("[" + cl.getType() + "] " + cl.getNumero() + " "
             + cl.getTitulaire() + " " + cl.getSolde() + " FCFA");
         }
+
+        gc.ajouterColonne("date_creation DATE NOT NULL DEFAULT (CURRENT_DATE)");
+        for (Compte d : gc.listerCreesAujourdhui()) {
+            System.out.println(d.getNumero() + " " + d.getTitulaire());
+}
     }
 
 }
