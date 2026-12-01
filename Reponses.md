@@ -92,3 +92,31 @@ Parce que MySQL fait le calcul lui-même, en une seule requête. Si on lit le so
 
 Le `UPDATE` aurait ajouté le bonus de 1 000 à **tous les comptes**, quel que soit leur type (MAR, STD et PRM).
 On le remarque grâce à la valeur renvoyée : au lieu de `2` (les deux comptes PRM), la méthode renverrait `5`, le nombre total de lignes de la table. Les soldes affichés dans la liste seraient aussi faux (15000 deviendrait 16000, etc.).
+
+## 17. DELETE, TRUNCATE et DROP
+
+- `DELETE FROM compte` : supprime les lignes (toutes, ou celles choisies avec un `WHERE`). La table reste, avec sa structure.
+- `TRUNCATE TABLE compte` : vide toute la table d'un coup (pas de `WHERE` possible). La structure reste, et elle est plus rapide que `DELETE`.
+- `DROP TABLE compte` : supprime la table entière, données et structure. Il faut la recréer avec `CREATE TABLE`.
+
+## 18. Requête prudente avant un DELETE
+
+Un `SELECT` avec le même `WHERE`, pour voir quelles lignes seraient supprimées :
+`SELECT * FROM compte WHERE solde = 0;`
+Si la liste est celle attendue, on remplace `SELECT *` par `DELETE`. On peut aussi faire un `SELECT COUNT(*)` pour connaître leur nombre.
+
+## 19. ville = Dakar et courriel = null
+
+`ville` est déclarée `NOT NULL DEFAULT 'Dakar'` : une colonne `NOT NULL` ne peut pas rester vide, donc MySQL remplit les lignes existantes avec la valeur par défaut, `Dakar`.
+`courriel` n'a ni `NOT NULL` ni valeur par défaut : MySQL n'a rien à y mettre, la valeur reste vide (`NULL`).
+
+## 20. MODIFY COLUMN titulaire VARCHAR(5) NOT NULL
+
+MySQL refuse avec une erreur du type : `Data too long for column 'titulaire'` (ou `Data truncated`).
+Les noms existants (par exemple `Ibrahima Ndiaye`) dépassent 5 caractères. Sans cette erreur, MySQL couperait les noms et on perdrait des données. C'est une protection utile.
+(Recopie ton vrai message d'erreur.)
+
+## 21. Après la suppression de courriel
+
+`lister()` fonctionne toujours car elle ne lit que `numero`, `titulaire`, `type` et `solde`. Elle n'a jamais utilisé `courriel`.
+Si on supprimait `solde`, le code casserait : `rs.getLong("solde")` dans `selectionner` (donc `lister`, `trouver`, `listerParType`...) lancerait une exception `Column 'solde' not found`. `ajouter`, `deposer`, `soldeAuMoins` et `statistiquesParType` échoueraient aussi, car leurs requêtes utilisent `solde`.

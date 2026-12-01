@@ -2,7 +2,9 @@ package sn.isep.isepcash;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
 import java.util.Map;
+import java.sql.Statement;
 
 public class Main {
     public static void main(String[] args) throws Exception  {
@@ -67,8 +69,38 @@ public class Main {
         System.out.println("[" + cs.getType() + "] " + cs.getNumero() + " "
             + cs.getTitulaire() + " " + cs.getSolde() + " FCFA");
         }
+
+        gc.ajouterColonne("email VARCHAR(100)");
+        gc.ajouterColonne("ville VARCHAR(40) NOT NULL DEFAULT 'Dakar'");
+        gc.modifierColonne("titulaire VARCHAR(120) NOT NULL");
+        gc.renommerColonne("email", "courriel");
+
+        for (String clc : gc.colonnes()) {
+            System.out.println(clc);
+        }
+
+        try (Connection cx = bd.ouvrir();
+        Statement st = cx.createStatement()) {
+        st.executeUpdate("UPDATE compte SET courriel = 'awa.diop@isep.sn', ville = 'Thies' "
+                   + "WHERE numero = '771234567'");
+        try (ResultSet rs = st.executeQuery(
+            "SELECT numero, titulaire, ville, courriel FROM compte ORDER BY numero")) {
+        while (rs.next()) {
+            System.out.println(rs.getString("numero") + " " + rs.getString("titulaire")
+                    + " " + rs.getString("ville") + " " + rs.getString("courriel"));
+                }
+            }
+        }
+
+        gc.supprimerColonne("courriel");
+        System.out.println("Apres DROP COLUMN :");
+        for (String cc : gc.colonnes()) {
+            System.out.println(cc);
+        }
+        for (Compte cl : gc.lister()) {
+            System.out.println("[" + cl.getType() + "] " + cl.getNumero() + " "
+            + cl.getTitulaire() + " " + cl.getSolde() + " FCFA");
+        }
     }
 
-    
-   
 }

@@ -136,4 +136,21 @@ public int  supprimer(String numero) throws SQLException {
 public int supprimerSoldesNuls() throws SQLException{
     return executer("DELETE FROM compte WHERE solde = 0");
 }
+
+public void ajouterColonne(String definition) throws SQLException {
+    executer("ALTER TABLE compte ADD COLUMN " + definition);
+}
+
+public void modifierColonne(String definition) throws SQLException {
+    executer("ALTER TABLE compte MODIFY COLUMN " + definition);
+}
+
+public void renommerColonne(String ancien, String nouveau) throws SQLException {
+    executer("ALTER TABLE compte RENAME COLUMN " + ancien + " TO " + nouveau);
+}
+
+public void supprimerColonne(String nom) throws SQLException {
+    executer("ALTER TABLE compte DROP COLUMN " + nom);
+}
+
 }
