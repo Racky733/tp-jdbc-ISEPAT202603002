@@ -53,3 +53,17 @@ Sans cette ligne, au deuxième lancement le `CREATE TABLE` échoue, car la table
 
 `SHOW COLUMNS` est une requête qui **renvoie des lignes** (le nom et le type de chaque colonne). `executeQuery` renvoie un `ResultSet` qu'on peut parcourir avec `rs.next()`.
 `executeUpdate` sert aux requêtes qui modifient la base (`CREATE`, `DROP`, `INSERT`...) et renvoie seulement un nombre de lignes touchées. Avec un `SHOW`, il lèverait une erreur et on n'obtiendrait pas les lignes.
+
+## 10. Le doublon avant trouver
+
+Le programme s'arrête avec une exception : MySQL refuse d'insérer le compte, car `numero` est la clé primaire et `771234567` existe déjà.
+
+- Exception : `java.sql.SQLIntegrityConstraintViolationException`
+- Message MySQL : `Duplicate entry '771234567' for key 'compte.PRIMARY'`
+
+## 11. Titulaire Ndeye N'Diaye
+
+Le programme lance une `SQLSyntaxErrorException` ( An exception occurred while executing the Java class. You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'Diaye', 'STD', 0)' ) et le compte n'est pas inséré.
+Pourquoi : la requête est construite en collant les valeurs dans le texte, ce qui donne :
+`... VALUES ('123456789', 'Ndeye N'Diaye', 'STD', 0)`
+L'apostrophe de `N'Diaye` ferme trop tôt le texte `'Ndeye N'`, et MySQL ne comprend plus le reste. Ce défaut permet aussi l'injection SQL : une valeur mal intentionnée peut modifier la requête.
