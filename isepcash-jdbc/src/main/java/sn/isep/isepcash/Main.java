@@ -57,6 +57,16 @@ public class Main {
             System.out.println("[" + cp.getType() + "] " + cp.getNumero() + " "
             + cp.getTitulaire() + " " + cp.getSolde() + " FCFA");
         }
+
+        System.out.println("Suppression 751112222 : " + gc.supprimer("751112222") + " ligne(s)");
+        System.out.println("Suppression 751112222 : " + gc.supprimer("751112222") + " ligne(s)");
+        gc.deposer("701234500", -15000);
+        System.out.println("Soldes nuls supprimes : " + gc.supprimerSoldesNuls());
+
+        for (Compte cs : gc.lister()) {
+        System.out.println("[" + cs.getType() + "] " + cs.getNumero() + " "
+            + cs.getTitulaire() + " " + cs.getSolde() + " FCFA");
+        }
     }
 
     
