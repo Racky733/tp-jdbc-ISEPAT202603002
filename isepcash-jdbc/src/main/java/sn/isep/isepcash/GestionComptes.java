@@ -180,4 +180,32 @@ public void afficher(String sql) throws SQLException {
         }
     }
 }
+
+public void creerTableClient() throws SQLException {
+    executer("DROP TABLE IF EXISTS client");
+    executer("""
+            CREATE TABLE client (
+                id        INT PRIMARY KEY AUTO_INCREMENT,
+                nom       VARCHAR(80) NOT NULL,
+                telephone VARCHAR(20)
+            )
+            """);
+}
+
+public int ajouterClient(String nom, String telephone) throws SQLException {
+    return executer("INSERT INTO client (nom, telephone) VALUES ('"
+            + nom + "', '" + telephone + "')");
+}
+
+public void ajouterCleEtrangere() throws SQLException {
+    ajouterColonne("id_client INT");
+    executer("ALTER TABLE compte ADD CONSTRAINT fk_compte_client "
+           + "FOREIGN KEY (id_client) REFERENCES client(id)");
+}
+
+public int associerClient(String numero, int idClient) throws SQLException {
+    return executer("UPDATE compte SET id_client = " + idClient
+                  + " WHERE numero = '" + numero + "'");
+}
+
 }

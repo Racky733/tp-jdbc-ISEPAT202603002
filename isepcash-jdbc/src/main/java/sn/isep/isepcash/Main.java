@@ -3,6 +3,7 @@ package sn.isep.isepcash;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Map;
 import java.sql.Statement;
 
@@ -109,6 +110,23 @@ public class Main {
 
         gc.afficher("SELECT * FROM compte");
         gc.afficher("SELECT type, COUNT(*) AS nombre FROM compte GROUP BY type");
+
+        gc.creerTableClient();
+        gc.ajouterClient("Awa Diop", "771234567");
+        gc.ajouterClient("Moussa Fall", "781112233");
+        gc.afficher("SELECT * FROM client");
+
+        gc.ajouterCleEtrangere();
+
+        System.out.println(gc.associerClient("771234567", 1) + " ligne(s)");
+
+        try {
+            gc.associerClient("781112233", 999);
+        } catch (SQLException e) {
+            System.out.println("Refuse par MySQL : " + e.getMessage());
+        }
+
+        gc.afficher("SELECT numero, titulaire, id_client FROM compte ORDER BY numero");
     }
 
 }
